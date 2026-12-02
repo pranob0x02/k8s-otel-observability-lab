@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph Host["Host (WSL2 / Linux)"]
+    P8200["8200"]
+    P3000["3000"]
+    P8080["8080"]
+    P12345["12345"]
+  end
+
+  subgraph CP["control-plane node"]
+    N30820["NodePort 30820"]
+    N30300["NodePort 30300"]
+    N30080["NodePort 30080"]
+    N31245["NodePort 31245"]
+  end
+
+  subgraph W1["worker-0"]
+    A1["Alloy + Beyla pods"]
+    B1["demo / observability pods"]
+  end
+
+  subgraph W2["worker-1"]
+    A2["Alloy + Beyla pods"]
+    B2["demo / observability pods"]
+  end
+
+  P8200 --> N30820
+  P3000 --> N30300
+  P8080 --> N30080
+  P12345 --> N31245
+
+  CP --- W1
+  CP --- W2

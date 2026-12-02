@@ -1,0 +1,17 @@
+flowchart TB
+  subgraph "Service A (paymentservice)"
+    A_SA["SA paymentservice"]
+    A_SS["SecretStore paymentservice-store"]
+    A_ES["ExternalSecret paymentservice-credentials"]
+    A_POL["Vault policy: read secret/data/demo/paymentservice"]
+  end
+  subgraph "Service B (adservice)"
+    B_SA["SA adservice"]
+    B_SS["SecretStore adservice-store"]
+    B_ES["ExternalSecret adservice-credentials"]
+    B_POL["Vault policy: read secret/data/demo/adservice"]
+  end
+  A_SS -->|token for SA| A_POL
+  B_SS -->|token for SA| B_POL
+  B_ES -. "denied" .-> A_POL
+  A_ES -. "denied" .-> B_POL

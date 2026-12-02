@@ -1,0 +1,26 @@
+sequenceDiagram
+  autonumber
+  participant TF as Terraform (layer 02)
+  participant V as Vault
+  participant SA as K8s ServiceAccount
+  participant ESO as ESO controller
+  participant API as K8s API
+  participant K as K8s Secret
+  participant P as Pod
+
+  TF->>V: write secret/demo/adservice (random 24 chars)
+  TF->>V: create policy adservice-read-policy
+  TF->>V: create auth role adservice → SA demo/adservice
+  TF->>API: create SA demo/adservice
+  TF->>API: create SecretStore adservice-store
+  TF->>API: create ExternalSecret adservice-credentials
+
+  ESO->>API: TokenRequest for SA adservice
+  API-->>ESO: short-lived JWT
+  ESO->>V: POST /v1/auth/kubernetes/login (role adservice, JWT)
+  V->>API: TokenReview / validates SA + namespace
+  V-->>ESO: Vault token scoped to adservice-read-policy
+  ESO->>V: GET /v1/secret/data/demo/adservice
+  V-->>ESO: data
+  ESO->>K: create/update Secret adservice-credentials
+  K-->>P: envFrom / volume mount (when referenced)

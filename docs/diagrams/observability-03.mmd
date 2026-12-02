@@ -1,0 +1,10 @@
+flowchart LR
+  APP["App stdout/stderr"] --> CRI["/var/log/pods/<ns>_<pod>_<uid>/<container>/*.log"]
+  CRI --> FM["local.file_match<br/>(expands globs)"]
+  subgraph Alloy
+    FM --> SF["loki.source.file.pods"]
+    SF --> LP["loki.process.pods<br/>stage.cri"]
+    LP --> LW["loki.write.default"]
+  end
+  LW -->|/loki/api/v1/push| LOKI["Loki :3100"]
+  LOKI --> GRAF["Grafana"]

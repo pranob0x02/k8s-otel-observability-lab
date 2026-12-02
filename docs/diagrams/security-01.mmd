@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph K8s["Kubernetes"]
+    SA["ServiceAccount<br/>demo/adservice"]
+    ESO["External Secrets Operator<br/>security/external-secrets"]
+    ES["ExternalSecret<br/>demo/adservice-credentials"]
+    SS["SecretStore<br/>demo/adservice-store"]
+    SEC["Secret<br/>demo/adservice-credentials"]
+    POD["Pod<br/>serviceAccountName: adservice"]
+  end
+
+  subgraph Vault["HashiCorp Vault (dev)"]
+    KV["KV-v2<br/>secret/demo/adservice"]
+    POL["Policy<br/>adservice-read-policy"]
+    ROLE["K8s auth role<br/>adservice"]
+    AUTH["auth/kubernetes"]
+  end
+
+  POD -->|runs as| SA
+  ES -->|references| SS
+  SS -->|auth as| SA
+  ESO -->|reconciles| ES
+  ESO -->|obtains JWT via TokenRequest| SA
+  ESO -->|login| AUTH
+  AUTH -->|validates SA| ROLE
+  ROLE -->|issues token with| POL
+  ESO -->|read| KV
+  ESO -->|writes| SEC

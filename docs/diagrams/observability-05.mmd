@@ -1,0 +1,5 @@
+flowchart LR
+  M["Mimir (metrics)"] -->|exemplar trace_id| T["Tempo (traces)"]
+  T -->|tracesToLogsV2<br/>filterByTraceID| L["Loki (logs)"]
+  L -->|derivedField trace_id| T
+  T -->|tracesToMetrics / serviceMap| M

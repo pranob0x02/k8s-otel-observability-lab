@@ -1,0 +1,29 @@
+flowchart LR
+  subgraph Demo["namespace: demo"]
+    APP["Online Boutique pods<br/>(unmodified)"]
+  end
+
+  subgraph Node["Every node (DaemonSet)"]
+    BEYLA["Beyla<br/>eBPF"]
+    ALLOY["Alloy<br/>collector"]
+  end
+
+  subgraph Obs["namespace: observability"]
+    PROM["Prometheus"]
+    MIMIR["Mimir"]
+    LOKI["Loki"]
+    TEMPO["Tempo"]
+    GRAF["Grafana"]
+  end
+
+  APP -->|syscalls / stdout| BEYLA
+  APP -->|stdout → /var/log/pods| ALLOY
+  BEYLA -->|OTLP metrics + traces :4318| ALLOY
+  ALLOY -->|logs| LOKI
+  ALLOY -->|metrics remote_write| PROM
+  ALLOY -->|traces OTLP :4317| TEMPO
+  PROM -->|remote_write| MIMIR
+  TEMPO -->|span metrics / service graph| MIMIR
+  GRAF --> MIMIR
+  GRAF --> LOKI
+  GRAF --> TEMPO

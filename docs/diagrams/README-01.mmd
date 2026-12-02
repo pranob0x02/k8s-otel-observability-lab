@@ -1,0 +1,54 @@
+flowchart TB
+  subgraph Host["WSL2 / Linux host"]
+    direction LR
+    H8200["localhost:8200"]
+    H3000["localhost:3000"]
+    H8080["localhost:8080"]
+    H12345["localhost:12345"]
+  end
+
+  subgraph Kind["kind: k8s-otel-observability-lab (1 control-plane + 2 workers)"]
+    direction TB
+
+    subgraph SecNS["namespace: security"]
+      Vault["HashiCorp Vault (dev)<br/>NodePort 30820"]
+      ESO["External Secrets Operator"]
+    end
+
+    subgraph DemoNS["namespace: demo"]
+      Boutique["Online Boutique v0.10.7<br/>11 microservices + redis-cart<br/>per-service ServiceAccount"]
+    end
+
+    subgraph ObsNS["namespace: observability"]
+      Beyla["Beyla DaemonSet<br/>eBPF auto-instrumentation"]
+      Alloy["Alloy DaemonSet<br/>logs + OTLP fan-out"]
+      Prom["Prometheus<br/>(scrape + SLO rules)"]
+      Mimir["Mimir<br/>(long-term metrics)"]
+      Loki["Loki 3.x<br/>(logs)"]
+      Tempo["Tempo<br/>(traces + span metrics)"]
+      Graf["Grafana<br/>(LGTM UI + correlation)"]
+    end
+
+    subgraph SysNS["namespace: kube-system"]
+      Headlamp["Headlamp<br/>NodePort 30081"]
+    end
+  end
+
+  H8200 --> Vault
+  H3000 --> Graf
+  H8080 --> Boutique
+  H12345 --> Alloy
+  Headlamp -. "make headlamp" .-> HHeadlamp["localhost:8081"]
+
+  Boutique -->|OTLP metrics/traces| Beyla
+  Beyla -->|OTLP| Alloy
+  Alloy -->|logs| Loki
+  Alloy -->|metrics remote_write| Prom
+  Alloy -->|traces OTLP| Tempo
+  Prom -->|remote_write| Mimir
+  Tempo -->|span metrics / service graph| Mimir
+  Graf -->|query| Mimir
+  Graf -->|query| Loki
+  Graf -->|query| Tempo
+  ESO -->|sync secrets| Boutique
+  Vault <-->|Kubernetes auth| ESO

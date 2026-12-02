@@ -1,0 +1,9 @@
+flowchart LR
+  APP["App (unmodified)"] -->|syscalls| BEYLA["Beyla eBPF<br/>instrument demo ns"]
+  BEYLA -->|OTLP/HTTP :4318| ALLOY["Alloy otelcol.receiver.otlp"]
+  ALLOY --> BATCH["otelcol.processor.batch.traces"]
+  BATCH --> EXP["otelcol.exporter.otlp"]
+  EXP -->|gRPC :4317| TOTLP["tempo-otlp Service"]
+  TOTLP --> TEMPO["Tempo :3200 (query)"]
+  TEMPO -->|span metrics / service graph| MIMIR["Mimir"]
+  GRAF["Grafana"] -->|Tempo datasource| TEMPO

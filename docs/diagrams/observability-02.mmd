@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph Beyla
+    B_MET["OTLP metrics"]
+  end
+  subgraph Alloy
+    R["otelcol.receiver.otlp<br/>:4317 / :4318"]
+    PB["otelcol.processor.batch.metrics"]
+    EP["otelcol.exporter.prometheus<br/>resource_to_telemetry_conversion=true"]
+    RW["prometheus.remote_write.prom"]
+  end
+  subgraph Prometheus
+    RWR["web.enable-remote-write-receiver"]
+    TSDB["local TSDB (6h)"]
+    RR["remote_write"]
+    RULES["SLO alert rules"]
+  end
+  Mimir["Mimir :9009<br/>/api/v1/push"]
+
+  B_MET --> R --> PB --> EP --> RW
+  RW -->|POST /api/v1/write| RWR
+  RWR --> TSDB
+  TSDB --> RULES
+  TSDB --> RR --> Mimir

@@ -1,0 +1,12 @@
+flowchart LR
+  L01["01-cluster<br/>kind + kubeconfig"]
+  L02["02-security<br/>Vault + ESO + per-service identity"]
+  L03["03-lgtm-backends<br/>Prometheus/Mimir/Loki/Tempo/Grafana/Headlamp"]
+  L04["04-telemetry-agents<br/>Alloy + Beyla DaemonSets"]
+  L05["05-demo-workloads<br/>Online Boutique"]
+
+  L01 --> L02
+  L02 --> L03
+  L03 --> L04
+  L02 --> L05
+  L04 -. instruments .-> L05
